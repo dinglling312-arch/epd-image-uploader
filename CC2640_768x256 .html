@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 添加字符编码和viewport -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <!-- 添加字体设置防止乱码 -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+  
+<style>
+/* 基础重置 */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+  background-color: #f5f5f5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* 移动端适配样式 */
+@media screen and (max-width: 768px) {
+  body {
+    padding: 4px;
+    font-size: 16px; /* 增大字体便于移动端阅读 */
+  }
+  
+  /* 主容器 */
+  div {
+    padding: 8px 4px;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  /* 按钮样式优化 */
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 12px 16px;
+    margin: 6px 4px;
+    min-height: 48px; /* 更大的触摸区域 */
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+    color: #333;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  
+  button:active {
+    background-color: #f0f0f0;
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  }
+  
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  /* 连接按钮特殊样式 */
+  #btnConnect {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    font-weight: bold;
+    padding: 14px 20px;
+    font-size: 16px;
+    width: 100%;
+    max-width: 100%;
+    margin: 8px 0;
+    display: block;
+    box-shadow: 0 3px 6px rgba(76,175,80,0.3);
+  }
+  
+  #btnConnect:active {
+    background-color: #45a049;
+    box-shadow: 0 2px 4px rgba(76,175,80,0.3);
+  }
+  
+  /* 按钮组布局 */
+  #etagFn > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  
+  #etagFn > div > button {
+    flex: 1 1 calc(50% - 12px);
+    min-width: 140px;
+    max-width: 200px;
+  }
+  
+  /* 输入框和下拉菜单优化 */
+  input[type="number"],
+  input[type="text"],
+  select {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 12px 10px;
+    margin: 8px 4px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    min-height: 48px;
+    background-color: white;
+    width: 100%;
+    max-width: 100%;
+    transition: border-color 0.2s;
+  }
+  
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 2px rgba(76,175,80,0.1);
+  }
+  
+  /* 文件上传按钮优化 */
+  #image_file {
+    width: 100%;
+    padding: 14px;
+    margin: 12px 0;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    background-color: white;
+  }
+  
+  #image_file:active {
+    border-color: #4CAF50;
+  }
+  
+  /* 画布容器 */
+  #canvas-box {
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  canvas {
+    display: block;
+    max-width: 100% !important;
+    height: auto !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px;
+    margin: 12px auto;
+    touch-action: none;
+    background-color: white;
+  }
+  
+  /* 工具盒布局 */
+  #tool-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin: 12px 0;
+  }
+  
+  #tool-box > button {
+    flex: 1 1 auto;
+    min-width: 100px;
+    max-width: 150px;
+  }
+  
+  /* 标签样式 */
+  label {
+    font-size: 16px;
+    font-weight: 500;
+    display: block;
+    margin: 8px 0 4px;
+    color: #555;
+  }
+  
+  /* 抖动算法选择器 */
+  #dithering {
+    margin: 8px 0 16px;
+    display: block;
+    width: 100%;
+  }
+  
+  /* 日志区域 */
+  #log {
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    max-height: 250px;
+    overflow-y: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  
+  #log::before {
+    content: "传输日志：";
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #4CAF50;
+    font-size: 14px;
+  }
+  
+  /* 下拉菜单箭头样式 */
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px;
+  }
+}
+
+/* 针对小屏幕手机的额外优化 */
+@media screen and (max-width: 480px) {
+  body {
+    padding: 2px;
+    font-size: 15px;
+  }
+  
+  button {
+    font-size: 14px;
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  
+  #etagFn > div > button {
+    flex: 1 1 100%;
+    min-width: 100%;
+    max-width: 100%;
+    margin: 4px 0;
+  }
+  
+  #tool-box {
+    flex-direction: column;
+  }
+  
+  #tool-box > button {
+    width: 100%;
+    max-width: 100%;
+    margin: 4px 0;
+  }
+  
+  input[type="number"],
+  input[type="text"],
+  select {
+    font-size: 15px;
+    padding: 10px;
+    min-height: 44px;
+  }
+  
+  #canvas-box {
+    padding: 8px;
+  }
+  
+  canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  #log {
+    font-size: 12px;
+    padding: 10px;
+  }
+}
+
+/* 平板设备优化 */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  body {
+    max-width: 768px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  
+  #etagFn > div > button {
+    flex: 1 1 calc(33.333% - 12px);
+  }
+}
+
+/* 桌面端基础样式 */
+@media screen and (min-width: 1025px) {
+  body {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  canvas {
+    max-width: 768px !important;
+  }
+}
+
+/* 通用样式 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: inherit;
+  margin-top: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 防止文字选中 */
+button, input, select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 优化滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#canvas-box {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* 加载状态 */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+  position: relative;
+}
+
+.loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>  
+</head>
+
+<body>
+  <!-- 添加标题 -->
+  <div style="text-align: center; margin-bottom: 16px;">
+    <h2 style="color: #4CAF50; margin: 0;">墨水屏图片上传工具</h2>
+    <p style="color: #666; font-size: 14px; margin: 4px 0 0;">支持黑白红三色墨水屏</p>
+  </div>
+  
+  <div>
+    <button id="btnConnect" type="button" onclick="doConnect()">连接蓝牙</button>
+  </div>
+  
+  <div id="etagFn">
+    <div>
+      <button type="button" onclick="doCmd('mode', 0x01)">数码时钟</button>
+      <button type="button" onclick="doCmd('mode', 0x02)">模拟时钟</button>
+      <button type="button" onclick="doCmd('mode', 0x03)">时历时钟</button>
+      <button type="button" onclick="doCmd('mode', 0x04)">日历模式</button>
+      <button type="button" onclick="doCmd('mode', 0x00)">存放模式</button>
+      <button type="button" onclick="doSetTime()">设置时间</button>
+    </div>
+    
+    <div id="canvas-box">
+      <label for="image_file">选择图片：</label>
+      <input type="file" id="image_file" onchange="update_image()" accept=".png,.jpg,.jpeg,.bmp,.webp,.gif">
+      
+      <label for="dithering">抖动算法：</label>
+      <select id="dithering">
+        <option value="bwr_floydsteinberg">黑白红 Floyd-Steinberg</option>
+        <option value="bwr_Atkinson">黑白红 Atkinson</option>
+      </select>
+      
+      <div id="tool-box">
+        <select id="image_mode">
+    <option value="stretch">拉伸填满</option>
+    <option value="fit">保持比例</option>
+    <option value="crop">裁剪填满</option>
+  </select>
+        <button onclick="clear_canvas()">清屏</button>
+        <button onclick="horizon_clip_canvas()">水平翻转</button>
+        <button onclick="vertial_clip_canvas()">垂直翻转</button>
+        <button onclick="update_image()" >更新图片</button>
+         
+      </div>
+      
+
+ 
+  
+</div>
+      <canvas id="canvas" width="768" height="256"></canvas>
+      <br>
+      <button onclick="doUploadImage()" style="background-color: #2196F3; color: white; border: none; padding: 14px 24px; font-size: 16px; border-radius: 8px; margin-top: 12px;">
+        上传图片到屏幕
+      </button>
+    </div>
+  </div>
+  
+  <div id="log"></div>
+
+  <!-- JavaScript 部分保持不变，但添加一些移动端优化 -->
+  <script>
+    // 原有的JavaScript代码保持不变
+    const bwrPalette = [
+      [0, 0, 0, 255],
+      [255, 255, 255, 255],
+      [255, 0, 0, 255]
+    ]
+
+    function getNearColorV2(color, palette) {
+      let minDistanceSquared = 255*255 + 255*255 + 255*255 + 1;
+      let bestIndex = 0;
+      for (let i = 0; i < palette.length; i++) {
+          let rdiff = (color[0] & 0xff) - (palette[i][0] & 0xff);
+          let gdiff = (color[1] & 0xff) - (palette[i][1] & 0xff);
+          let bdiff = (color[2] & 0xff) - (palette[i][2] & 0xff);
+          let distanceSquared = rdiff*rdiff + gdiff*gdiff + bdiff*bdiff;
+          if (distanceSquared < minDistanceSquared) {
+              minDistanceSquared = distanceSquared;
+              bestIndex = i;
+          }
+      }
+      return palette[bestIndex];
+    }
+
+    function updatePixel(imageData, index, color) {
+      imageData[index] = color[0];
+      imageData[index+1] = color[1];
+      imageData[index+2] = color[2];
+      imageData[index+3] = color[3];
+    }
+
+    function getColorErr(color1, color2, rate) {
+      const res = [];
+      for (let i = 0; i < 3; i++) {
+        res.push(Math.floor((color1[i] - color2[i]) / rate));
+      }
+      return res;
+    }
+
+    function updatePixelErr(imageData, index, err, rate) {
+      imageData[index] += err[0] * rate;
+      imageData[index+1] += err[1] * rate;
+      imageData[index+2] += err[2] * rate;
+    }
+
+    function ditheringCanvasByPalette(canvas, palette, type) {
+      palette = palette || bwrPalette;
+      const ctx = canvas.getContext('2d');
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const w = imageData.width;
+
+      for (let currentPixel = 0; currentPixel <= imageData.data.length; currentPixel+=4) {
+        const newColor = getNearColorV2(imageData.data.slice(currentPixel, currentPixel+4), palette);
+        const err = getColorErr(imageData.data.slice(currentPixel, currentPixel+4), newColor, 8);
+        updatePixel(imageData.data, currentPixel, newColor);
+        updatePixelErr(imageData.data, currentPixel +4, err, 1);
+        updatePixelErr(imageData.data, currentPixel +8, err, 1);
+        updatePixelErr(imageData.data, currentPixel +4 * w - 4, err, 1);
+        updatePixelErr(imageData.data, currentPixel +4 * w, err, 1);
+        updatePixelErr(imageData.data, currentPixel +4 * w + 4, err, 1);
+        updatePixelErr(imageData.data, currentPixel +8 * w, err, 1);
+      }
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    // 蓝牙相关函数...
+    let bleDevice;
+    let gattServer;
+    let epdService;
+    let epochCharacter;
+
+    async function sleep(ms) {
+      await new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function doConnect() {
+      if (gattServer != null && gattServer.connected) {
+        if (bleDevice != null && bleDevice.gatt.connected)
+          bleDevice.gatt.disconnect();
+      } else {
+        try {
+          bleDevice = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: ['C26_'] }],
+            optionalServices: [0xfff0],
+          });
+          bleDevice.addEventListener('gattserverdisconnected', disconnect);
+          await connect();
+        } catch (error) {
+          info("连接失败: " + error);
+        }
+      }
+    }
+
+    function etagFnEnable(flag) {
+      const ts = ['input','button','select']
+      ts.forEach(t => { 
+        const eles = document.getElementById('etagFn').querySelectorAll(t); 
+        eles.forEach(ele => {
+          if(flag){
+            ele.removeAttribute("disabled");
+          }else{
+            ele.setAttribute('disabled', true); 
+          }
+        }); 
+      }); 
+    }
+
+    async function connect() {
+      if (epochCharacter == null) {
+        info("正在连接：" + bleDevice.name)
+        gattServer = await bleDevice.gatt.connect();
+        info('已连接 GATT server');
+        epdService = await gattServer.getPrimaryService(0xfff0);
+        info('已连接 EPD service');
+        epochCharacter = await epdService.getCharacteristic(0xfff1);
+        document.getElementById("btnConnect").innerHTML = '断开连接';
+        document.getElementById("btnConnect").style.backgroundColor = '#f44336';
+        etagFnEnable(true);
+      }
+    }
+
+    function disconnect() {
+      bleDevice = null;
+      epdService = null;
+      epochCharacter = null;
+      info('设备已断开连接');
+      document.getElementById("btnConnect").innerHTML = '连接蓝牙';
+      document.getElementById("btnConnect").style.backgroundColor = '#4CAF50';
+      etagFnEnable(false);
+    }
+
+    async function doSetTime() {
+      var epoch = Date.now() / 1000 | 0;
+      var buf = new ArrayBuffer(4);
+      var arr = new Uint32Array(buf);
+      arr[0] = epoch;
+      await epochCharacter.writeValueWithResponse(arr);
+      info("已设置时间: " + new Date(epoch * 1000).toLocaleString());
+    }
+
+    async function doCmd(cmd, data) {
+      const epdCmd = {
+        EPD_CMD_CLR: 1,
+        EPD_CMD_MODE: 2,
+        EPD_CMD_BUF: 3,
+        EPD_CMD_BUF_CONT: 4,
+        EPD_CMD_RST: 6,
+        EPD_CMD_BW: 7,
+        EPD_CMD_RED: 8,
+        EPD_CMD_DP: 9,
+      };
+      var chr = await epdService.getCharacteristic(0xfffe);
+      switch (cmd) {
+        case 'clr':
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_CLR]));
+          break;
+        case 'mode':
+          info (`切换显示模式(等待屏幕刷新完毕再切换)`);
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_MODE, data ]));
+          break;
+        case 'buf':
+          for (var i = 0; i < data.length; i += 46) {
+            let arr = [epdCmd.EPD_CMD_BUF_CONT];
+            arr.push(...data.slice(i, i + 46));
+            info(`数据传输进度: ${((i / data.length) * 100).toFixed(2)}%`);
+            await chr.writeValueWithResponse(Uint8Array.from(arr));
+          } 
+          info(`数据传输完成`);
+          break;
+        case 'rst':
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_RST]));
+          break;
+        case 'bw':
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_BW]));
+          break;
+        case 'red':
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_RED]));
+          break;
+        case 'dp':
+          await chr.writeValueWithResponse(Uint8Array.from([epdCmd.EPD_CMD_DP]));
+          break;
+      }
+    }
+
+    function canvas2bytes1(canvas, type) {
+      const ctx = canvas.getContext("2d");
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const arr = [];
+      let buffer = [];
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const index = (canvas.width * 4 * y) + x * 4;
+          if (type == 'bw') {
+            buffer.push(imageData.data[index] > 0 && 
+                       imageData.data[index+1] > 0 && 
+                       imageData.data[index+2] > 0 ? 1 : 0);
+          } else {
+            buffer.push(imageData.data[index] > 0 && 
+                       imageData.data[index+1] === 0 && 
+                       imageData.data[index+2] === 0 ? 1 : 0);
+          }
+          if (buffer.length ==8 ) {
+            if(type == 'red')  arr.push(0xff-(parseInt(buffer.join(''), 2)));
+            else  arr.push(parseInt(buffer.join(''), 2));
+            buffer = [];
+          }
+        }
+      }
+      if (buffer.length > 0) {
+        while (buffer.length < 8) buffer.push(0);
+        arr.push(parseInt(buffer.join(''), 2));
+      }
+      return arr;
+    }
+
+    async function doUploadImageRam2(type) {
+      const canvas = document.getElementById('canvas');
+      var arr = canvas2bytes1(canvas, type);
+      await doCmd(type)
+      await doCmd('buf', arr);
+    }
+
+    async function doUploadImage() {
+      const btn = document.querySelector('button[onclick="doUploadImage()"]');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '上传中...';
+      btn.classList.add('loading');
+      
+      try {
+        await doCmd('rst');
+        await sleep(1000);
+        await doUploadImageRam2('bw');
+        await sleep(100);
+        await doUploadImageRam2('red');
+        await sleep(100);
+        await doCmd('dp');
+        info('图片上传完成');
+      } catch (error) {
+        info('上传失败: ' + error);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.classList.remove('loading');
+      }
+    }
+
+    function info(logTXT) {
+      var today = new Date();
+      var time = ("0" + today.getHours()).slice(-2) + ":" + ("0" + today.getMinutes()).slice(-2) + ":" + ("0" + today.getSeconds()).slice(-2) + " : ";
+      document.getElementById("log").innerHTML += time + logTXT + '<br>';
+      // 保持日志行数不超过15行
+      const logs = document.getElementById("log").innerHTML.split('<br>');
+      if (logs.length > 15) {
+        document.getElementById("log").innerHTML = logs.slice(logs.length - 15).join('<br>');
+      }
+      // 自动滚动到底部
+      const logDiv = document.getElementById("log");
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function clear_canvas() {
+      if (confirm('确认清除画布内容?')) {
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        info('画布已清空');
+      }
+    }
+
+    function horizon_clip_canvas() {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext("2d");
+      const sourceData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var newData = ctx.createImageData(canvas.width, canvas.height);
+      for (var i = 0, h = sourceData.height; i < h; i++) {
+        for (j = 0, w = sourceData.width; j < w; j++) {
+          newData.data[i * w * 4 + j * 4 + 0] =
+            sourceData.data[i * w * 4 + (w - j) * 4 + 0];
+          newData.data[i * w * 4 + j * 4 + 1] =
+            sourceData.data[i * w * 4 + (w - j) * 4 + 1];
+          newData.data[i * w * 4 + j * 4 + 2] =
+            sourceData.data[i * w * 4 + (w - j) * 4 + 2];
+          newData.data[i * w * 4 + j * 4 + 3] =
+            sourceData.data[i * w * 4 + (w - j) * 4 + 3];
+        }
+      }
+      ctx.putImageData(newData, 0, 0);
+      info('已水平翻转');
+    }
+
+    function vertial_clip_canvas() {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext("2d");
+      const sourceData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var newData = ctx.createImageData(canvas.width, canvas.height);
+      for (var i = 0, h = sourceData.height; i < h; i++) {
+        for (var j = 0, w = sourceData.width; j < w; j++) {
+          newData.data[i * w * 4 + j * 4 + 0] =
+            sourceData.data[(h - i) * w * 4 + j * 4 + 0];
+          newData.data[i * w * 4 + j * 4 + 1] =
+            sourceData.data[(h - i) * w * 4 + j * 4 + 1];
+          newData.data[i * w * 4 + j * 4 + 2] =
+            sourceData.data[(h - i) * w * 4 + j * 4 + 2];
+          newData.data[i * w * 4 + j * 4 + 3] =
+            sourceData.data[(h - i) * w * 4 + j * 4 + 3];
+        }
+      }
+      ctx.putImageData(newData, 0, 0);
+      info('已垂直翻转');
+    }
+
+    function convert_dithering() {
+      const canvas = document.getElementById('canvas');
+      const mode = document.getElementById('dithering').value;
+      if (mode.startsWith('bwr')) {
+        ditheringCanvasByPalette(canvas, bwrPalette, mode);
+        info('已应用抖动算法: ' + mode);
+      }
+    }
+  </script>
+
+  <script>
+   
+    async function update_image() {
+      const image_file = document.getElementById('image_file');
+      if (image_file.files.length > 0) {
+        const file = image_file.files[0];
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const image = new Image();
+        const mode = document.getElementById('image_mode').value;
+        
+        info('正在加载图片...');
+        image.src = URL.createObjectURL(file);
+        
+        image.onload = function (event) {
+          URL.revokeObjectURL(this.src);
+          // 清除画布
+          ctx.fillStyle = 'white';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          // 根据选择的模式处理图片
+          if (mode === 'stretch') {
+            // 拉伸填满整个画布
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          } else if (mode === 'fit') {
+            // 保持宽高比，居中显示
+            const scale = Math.min(canvas.width / image.width, canvas.height / image.height);
+            const scaledWidth = image.width * scale;
+            const scaledHeight = image.height * scale;
+            const offsetX = (canvas.width - scaledWidth) / 2;
+            const offsetY = (canvas.height - scaledHeight) / 2;
+            ctx.drawImage(image, offsetX, offsetY, scaledWidth, scaledHeight);
+          } else if (mode === 'crop') {
+            // 裁剪填满，保持比例但裁剪超出部分
+            const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
+            const scaledWidth = image.width * scale;
+            const scaledHeight = image.height * scale;
+            const offsetX = (canvas.width - scaledWidth) / 2;
+            const offsetY = (canvas.height - scaledHeight) / 2;
+            ctx.drawImage(image, offsetX, offsetY, scaledWidth, scaledHeight);
+            
+            // 裁剪超出部分
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(canvas, 0, 0);
+            
+            // 清空原画布
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 只绘制画布范围内的部分
+            ctx.drawImage(tempCanvas, 0, 0);
+          }
+          
+          convert_dithering();
+          info('图片加载完成: ' + file.name + ' (' + mode + ')');
+        }
+        
+        image.onerror = function() {
+          info('图片加载失败');
+        }
+      }
+    }
+
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('dithering').value = 'bwr_Atkinson';
+      info('页面加载完成');
+      etagFnEnable(false);
+    });
+  </script>
+</body>
+</html>
